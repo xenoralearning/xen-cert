@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Xenora Certificate Verification</title>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #020617, #0f172a);
+  color: white;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+/* LOGO */
+.logo {
+  width: 250px;
+  margin-bottom: 30px;
+  filter: drop-shadow(0 0 10px rgba(59,130,246,0.5));
+}
+
+/* CARD */
+.card {
+  background: rgba(15, 23, 42, 0.7);
+  padding: 30px;
+  border-radius: 14px;
+  width: 320px;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 0 40px rgba(59,130,246,0.2);
+}
+
+/* TEXT */
+.name {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.dept {
+  color: #94a3b8;
+}
+
+.serial {
+  font-size: 13px;
+  color: #64748b;
+  margin-top: 10px;
+}
+
+/* BADGE */
+.badge {
+  margin: 15px 0;
+  padding: 8px;
+  background: #16a34a;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+/* BUTTON */
+button {
+  margin-top: 15px;
+  background: linear-gradient(90deg, #06b6d4, #3b82f6);
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  color: white;
+}
+
+button:hover {
+  opacity: 0.85;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGO -->
+<img src="XENORA.png" class="logo">
+
+<!-- CARD -->
+<div class="card" id="card">
+  <p>Loading...</p>
+</div>
+
+<script>
+
+// 🔥 FIREBASE CONFIG
+const firebaseConfig = {
+  apiKey: "AIzaSyBKXUvffyyBlcvM-AOGLO-uxAdiIq_ctHk",
+  authDomain: "xenoralearning-certificates.firebaseapp.com",
+  projectId: "xenoralearning-certificates",
+  storageBucket: "xenoralearning-certificates.firebasestorage.app",
+  messagingSenderId: "372309372910",
+  appId: "1:372309372910:web:75487ff93428058a5ea8ff"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+// GET SERIAL FROM URL
+const params = new URLSearchParams(window.location.search);
+const serial = params.get("serial");
+
+// HANDLE INVALID
+if (!serial) {
+  document.getElementById("card").innerHTML = "Invalid Certificate ❌";
+}
+
+// FETCH DATA
+db.collection("certificates")
+  .where("serial", "==", serial)
+  .get()
+  .then((snapshot) => {
+
+    if (snapshot.empty) {
+      document.getElementById("card").innerHTML = "Certificate Not Found ❌";
+      return;
+    }
+
+    snapshot.forEach((doc) => {
+      const data = doc.data();
+
+      document.getElementById("card").innerHTML = `
+        <div class="name">${data.name}</div>
+        <div class="dept">${data.department}</div>
+        <p>Reg No: ${data.regno}</p>
+
+        <div class="serial">Serial No: ${data.serial}</div>
+
+        <div class="badge">✔ Verified Certificate</div>
+
+        <a href="${data.certificateUrl}" target="_blank">
+          <button>Download Certificate</button>
+        </a>
+      `;
+    });
+
+  });
+
+</script>
+
+</body>
+</html>
